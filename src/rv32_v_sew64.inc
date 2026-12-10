@@ -956,7 +956,8 @@ static int rvv64_fp_arith(riscv_t *rv,
     if (!rvv64_group_ok(rv, ir->vd) || !rvv64_group_ok(rv, ir->vs2) ||
         (form == RVV64_VV && !rvv64_group_ok(rv, ir->vs1)))
         return RVV_EXEC_TRAP;
-    rvv_fp_begin_round(rv);
+    if (!rvv_fp_begin_round(rv))
+        return RVV_EXEC_TRAP;
     rvv64_exec_arith(rv, ir, ir->vd, form, fn);
     set_fflag(rv);
     return RVV_EXEC_DONE;
@@ -988,9 +989,10 @@ static int rvv64_fp_unary(riscv_t *rv,
 
     if (!rvv64_group_ok(rv, ir->vd) || !rvv64_group_ok(rv, ir->vs2))
         return RVV_EXEC_TRAP;
-    if (dynamic_round)
-        rvv_fp_begin_round(rv);
-    else
+    if (dynamic_round) {
+        if (!rvv_fp_begin_round(rv))
+            return RVV_EXEC_TRAP;
+    } else
         rvv_fp_begin_flags();
     for (uint32_t elem = rv->csr_vstart; elem < rv->csr_vl; elem++) {
         if (!rvv_mask_enabled_for_elem(rv, ir, elem)) {
@@ -1016,9 +1018,10 @@ static int rvv64_fp_reduction(riscv_t *rv,
 {
     if (rv->csr_vstart || !rvv64_group_ok(rv, ir->vs2))
         return RVV_EXEC_TRAP;
-    if (rounds)
-        rvv_fp_begin_round(rv);
-    else
+    if (rounds) {
+        if (!rvv_fp_begin_round(rv))
+            return RVV_EXEC_TRAP;
+    } else
         rvv_fp_begin_flags();
     rvv64_exec_reduction(rv, ir, fn);
     set_fflag(rv);
