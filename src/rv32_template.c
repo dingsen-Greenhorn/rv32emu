@@ -1593,13 +1593,17 @@ RVOP(fcvtwud, {
     set_fflag(rv);
 })
 
-/* FCVT.D.W and FCVT.D.WU: every 32-bit integer is exact in a double. */
+/* FCVT.D.W and FCVT.D.WU: every 32-bit integer is exact in a double, but a
+ * reserved rm still makes the instruction illegal.
+ */
 RVOP(fcvtdw, {
+    RV_SET_ROUNDING_MODE(ir->rm);
     f64_set(rv, ir->rd, i32_to_f64((int32_t) rv->X[ir->rs1]));
     set_fflag(rv);
 })
 
 RVOP(fcvtdwu, {
+    RV_SET_ROUNDING_MODE(ir->rm);
     f64_set(rv, ir->rd, ui32_to_f64(rv->X[ir->rs1]));
     set_fflag(rv);
 })
